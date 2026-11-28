@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Converter: PDF price list to Shopify / WooCommerce CSV</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/app.js"></script>
 </head>
@@ -49,7 +50,7 @@
     <h2>3. Preview and download</h2>
     <p id="summary" class="small"></p>
     <p><button id="dl" class="btn" type="button">Download CSV</button></p>
-    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. Full-file downloads: <a class="paid" href="#GUMROAD_URL_TODO">paid tier (placeholder, not available yet)</a>.</p>
+    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. An unlimited offline copy of this converter is <span class="paid-price">$19 one-time</span>. <a class="paid" data-live-label="Buy the offline copy" hidden>Buy the offline copy</a></p>
     <p class="small"><strong>Review the CSV before importing.</strong> Extraction can be wrong; check SKUs, prices and titles, and try a small import first.</p>
     <div class="scroll"><table id="preview"></table></div>
   </section>

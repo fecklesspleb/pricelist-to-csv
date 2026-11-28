@@ -7,7 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <title>PDF price list to Shopify / WooCommerce CSV, in your browser</title>
 <meta name="description" content="Turn a supplier's PDF price list into a product import CSV compatible with Shopify and WooCommerce. Runs locally in your browser; your file is never uploaded.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/paid-link.js"></script>
 </head>
 <body>
 <header class="wrap">
@@ -52,13 +54,13 @@
       <p><a class="btn" href="convert.html">Use the free converter</a></p>
     </div>
     <div class="tier">
-      <h2>Full file <span class="badge">placeholder</span></h2>
+      <h2>Unlimited offline copy</h2>
       <ul>
-        <li>CSV download of every product in the file.</li>
-        <li>Price per file: PRICE_TODO.</li>
+        <li>A copy of the converter you download and run on your computer, with no product cap.</li>
+        <li><span class="paid-price">$19 one-time</span>.</li>
       </ul>
-      <p><a class="btn ghost" href="#GUMROAD_URL_TODO" title="Placeholder: the paid tier is not live yet">Buy full file (not available yet)</a></p>
-      <p class="small">GUMROAD_URL_TODO: the paid tier is not on sale yet.</p>
+      <p id="buy-wrap" hidden><a class="btn ghost paid" data-live-label="Buy the offline copy — $19 one-time" href="#">Buy the offline copy — $19 one-time</a></p>
+      <p class="small" id="paid-soon">The unlimited offline copy is not on sale yet. A buy button will appear here when it is.</p>
     </div>
   </section>
 
