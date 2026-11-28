@@ -121,15 +121,14 @@ Checked on 2026-11-28 (America/New_York).
 * Free: all three converters online, full preview, CSV download of the first 25 products (`FREE_PRODUCT_LIMIT`).
   Enforced client-side only.
 * Paid: the Gumroad offline copy. `OFFLINE_BUNDLE_VERSION` in `assets/config.js` says which zip is on sale:
-  `1` = PDF converter only (current Gumroad file), `2` = all three converters (`pricelist-to-csv-offline-v2.zip`).
-  With `1`, the spreadsheet and migration pages show the cap but no buy link. Set `2` only after the v2 zip has
-  replaced the Gumroad file.
+  `1` = PDF converter only, `2` = all three converters (`pricelist-to-csv-offline-v2.zip`). The shipped value is `2`.
+  With `1`, the spreadsheet and migration pages show the cap but no buy link.
 
 ### SEO
 
 * `sitemap.xml` lists all 16 pages with hreflang alternates. `robots.txt` is included, but crawlers only read
   robots.txt at the host root (`fecklesspleb.github.io/robots.txt`), so the sitemap must be submitted in Search Console.
-* The English home page has a `GSC_VERIFICATION_TODO` comment where the Search Console meta tag goes.
+* The English home page carries the Search Console verification meta tag (added Nov 28).
 
 ### Third-party code
 
