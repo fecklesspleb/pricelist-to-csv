@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Conversor de CSV de produtos WooCommerce ↔ Shopify</title>
+<meta name="description" content="Converta a exportação de produtos do WooCommerce em CSV do Shopify, ou o contrário, com variantes, imagens e estoque. Grátis até 25 produtos, sem upload.">
+<link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/migrate.html">
+<link rel="alternate" hreflang="en" href="https://fecklesspleb.github.io/pricelist-to-csv/migrate.html">
+<link rel="alternate" hreflang="es" href="https://fecklesspleb.github.io/pricelist-to-csv/es/migrate.html">
+<link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/migrate.html">
+<link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/migrate.html">
+<link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/migrate.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/migrate-app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand"><a href="../pt/">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <nav class="tools"><a href="../pt/convert.html">Lista em PDF</a> <a href="../pt/spreadsheet.html">Planilha Excel / CSV</a> <a href="../pt/migrate.html" aria-current="page">WooCommerce ↔ Shopify</a></nav>
+</header>
+<p class="wrap langs" id="lang-switch"><span class="small">Idioma:</span> <a href="../migrate.html" hreflang="en" lang="en">English</a> <a href="../es/migrate.html" hreflang="es" lang="es">Español</a> <a href="../de/migrate.html" hreflang="de" lang="de">Deutsch</a> <span lang="pt-BR" aria-current="true">Português (Brasil)</span></p>
+<main class="wrap">
+  <h1>Converter produtos entre WooCommerce e Shopify</h1>
+  <p class="notice"><strong>Só no seu computador:</strong> a exportação é lida nesta aba do navegador e nunca é enviada. Uma exportação de produtos do WooCommerce vira um CSV do Shopify, e uma do Shopify vira um CSV do WooCommerce; a direção é detectada pelas colunas.</p>
+
+  <div id="drop" class="drop">
+    <p>Arraste o CSV exportado para cá ou</p>
+    <input type="file" id="file" accept=".csv,text/csv">
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="mapping" hidden>
+    <h2>1. Opções</h2>
+    <div class="opts">
+      <label>Status do produto
+        <select id="mstatus"><option value="draft">Importar tudo como rascunho</option><option value="keep">Manter o status do arquivo de origem</option></select></label>
+      <label id="wunitwrap">Unidade de peso no WooCommerce (a mesma da sua loja)
+        <select id="wunit"><option value="kg">kg</option><option value="g">g</option><option value="lbs">lbs</option><option value="oz">oz</option></select></label>
+      <label id="mvendorwrap">Fornecedor para o Shopify (o WooCommerce não exporta) <input id="mvendor" type="text"></label>
+      <label class="chk"><input id="cattags" type="checkbox" checked> Adicionar as categorias do WooCommerce como tags do Shopify</label>
+    </div>
+    <h3>Observações sobre este arquivo</h3>
+    <ul id="mwarn" class="small"></ul>
+
+    <h2>2. Prévia e download</h2>
+    <p id="summary" class="small"></p>
+    <p><button id="dl" class="btn" type="button">Baixar CSV</button></p>
+    <p id="paidnote" class="small" hidden>A versão grátis inclui os primeiros <span class="freelimit">25</span> produtos. <span data-paid-live data-needs-offline="2" hidden>A cópia offline ilimitada (os três conversores) custa <span class="paid-price">US$ 19, pagamento único</span>. <a class="paid" data-needs-offline="2" data-live-label="Comprar a cópia offline" hidden>Comprar a cópia offline</a></span></p>
+    <p class="small"><strong>Revise o CSV antes de importar.</strong> A extração pode errar: confira SKUs, preços e títulos e faça primeiro uma importação pequena.</p>
+    <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>Como usar</h2>
+    <ol>
+      <li>WooCommerce: Produtos &gt; Todos os produtos &gt; Exportar, mantenha “Exportar todas as colunas” e gere o CSV.</li>
+      <li>Shopify: Produtos &gt; Exportar e escolha o arquivo CSV simples.</li>
+      <li>Arraste o arquivo para cá, leia as observações, confira a prévia e baixe.</li>
+      <li>Importe primeiro alguns produtos e confira na loja. As URLs dos produtos mudam entre plataformas, então configure redirecionamentos.</li>
+    </ol>
+  </section>
+
+  <section class="small">
+    <h2>Limitações</h2>
+    <ul>
+      <li>Só os produtos são migrados: nada de clientes, pedidos, avaliações, páginas ou redirecionamentos.</li>
+      <li>Produtos agrupados e externos do WooCommerce não têm equivalente no Shopify e são ignorados (aparecem nas observações).</li>
+      <li>O Shopify permite 3 opções por produto; atributos extras do WooCommerce são descartados. Uma variação com “qualquer” valor vira uma variante para cada valor.</li>
+      <li>Atributos de produtos simples, custo, campos de SEO, datas de promoção e metadados personalizados não são convertidos.</li>
+      <li>As imagens vão como URL: a nova loja baixa as imagens na importação, então a loja antiga precisa continuar no ar.</li>
+      <li>Se o painel do WooCommerce estiver em português, a exportação sai com os nomes de coluna traduzidos e não é reconhecida. Mude o idioma do seu perfil de usuário para inglês antes de exportar.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p class="notaffil">Compatível com os formatos de importação de produtos em CSV do Shopify e do WooCommerce. Sem afiliação, endosso ou patrocínio da Shopify Inc. ou do WooCommerce / Automattic. Shopify e WooCommerce são marcas de seus respectivos proprietários.</p>
+  <p>Código aberto, licença MIT. Leitura de PDF com pdf.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>

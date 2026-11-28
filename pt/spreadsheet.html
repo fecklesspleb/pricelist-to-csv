@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Converter planilha Excel ou CSV para CSV de produtos do Shopify e WooCommerce</title>
+<meta name="description" content="Converta uma lista de preços em Excel (.xlsx) ou CSV em um arquivo de importação para Shopify ou WooCommerce. Detecta colunas e vírgula decimal. Grátis, sem upload.">
+<link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/spreadsheet.html">
+<link rel="alternate" hreflang="en" href="https://fecklesspleb.github.io/pricelist-to-csv/spreadsheet.html">
+<link rel="alternate" hreflang="es" href="https://fecklesspleb.github.io/pricelist-to-csv/es/spreadsheet.html">
+<link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/spreadsheet.html">
+<link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/spreadsheet.html">
+<link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/spreadsheet.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/sheet-app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand"><a href="../pt/">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <nav class="tools"><a href="../pt/convert.html">Lista em PDF</a> <a href="../pt/spreadsheet.html" aria-current="page">Planilha Excel / CSV</a> <a href="../pt/migrate.html">WooCommerce ↔ Shopify</a></nav>
+</header>
+<p class="wrap langs" id="lang-switch"><span class="small">Idioma:</span> <a href="../spreadsheet.html" hreflang="en" lang="en">English</a> <a href="../es/spreadsheet.html" hreflang="es" lang="es">Español</a> <a href="../de/spreadsheet.html" hreflang="de" lang="de">Deutsch</a> <span lang="pt-BR" aria-current="true">Português (Brasil)</span></p>
+<main class="wrap">
+  <h1>Converter uma planilha de preços (Excel ou CSV)</h1>
+  <p class="notice"><strong>Só no seu computador:</strong> a planilha é lida nesta aba do navegador e nunca é enviada. Funciona com .xlsx, .csv e .tsv (separados por vírgula, ponto e vírgula ou tabulação).</p>
+
+  <div id="drop" class="drop">
+    <p>Arraste um arquivo .xlsx ou .csv para cá ou</p>
+    <input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  </div>
+  <p id="sheetwrap" hidden><label>Aba <select id="sheetsel"></select></label></p>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="mapping" hidden>
+    <h2>1. Mapeie as colunas</h2>
+    <div id="map-cols" class="mapgrid"></div>
+
+    <h2>2. Opções</h2>
+    <div class="opts">
+      <label>Formato de exportação
+        <select id="platform">
+          <option value="shopify">Shopify (cabeçalhos CSV atuais)</option>
+          <option value="shopify-legacy">Shopify (cabeçalhos antigos: Handle, Body (HTML), Variant SKU...)</option>
+          <option value="woo">WooCommerce (importador de produtos nativo)</option>
+        </select></label>
+      <label>Formato de número
+        <select id="numfmt"><option value="us">1,234.56</option><option value="eu">1.234,56</option></select></label>
+      <label>Fornecedor ou marca (se não houver coluna) <input id="vendor" type="text" placeholder="Nome do fornecedor"></label>
+      <label>Nome da opção de variante <input id="optname" type="text" value="Tamanho"></label>
+      <label>Multiplicador sobre o custo quando não há coluna de preço <input id="markup" type="number" step="0.05" min="0" value="2"></label>
+      <label class="chk"><input id="round99" type="checkbox"> Arredondar os preços calculados para .99</label>
+      <label class="chk"><input id="sections" type="checkbox" checked> Usar títulos de seção como tipo / categoria</label>
+      <label>Status do produto
+        <select id="pstatus"><option value="draft">Rascunho (revisar antes de publicar)</option><option value="active">Ativo</option></select></label>
+    </div>
+
+    <h2>3. Prévia e download</h2>
+    <p id="summary" class="small"></p>
+    <p><button id="dl" class="btn" type="button">Baixar CSV</button></p>
+    <p id="paidnote" class="small" hidden>A versão grátis inclui os primeiros <span class="freelimit">25</span> produtos. <span data-paid-live data-needs-offline="2" hidden>A cópia offline ilimitada (os três conversores) custa <span class="paid-price">US$ 19, pagamento único</span>. <a class="paid" data-needs-offline="2" data-live-label="Comprar a cópia offline" hidden>Comprar a cópia offline</a></span></p>
+    <p class="small"><strong>Revise o CSV antes de importar.</strong> A extração pode errar: confira SKUs, preços e títulos e faça primeiro uma importação pequena.</p>
+    <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>Como usar</h2>
+    <ol>
+      <li>Abra a sua lista de preços em .xlsx ou .csv (um produto por linha, cabeçalhos nas primeiras linhas).</li>
+      <li>Se a pasta de trabalho tiver várias abas, escolha a que tem os produtos.</li>
+      <li>Confira o mapeamento de colunas, escolha o formato e baixe o CSV.</li>
+      <li>Importe: no Shopify, em Produtos &gt; Importar; no WooCommerce, em Produtos &gt; Todos os produtos &gt; Importar.</li>
+    </ol>
+  </section>
+
+  <section class="small">
+    <h2>Limitações</h2>
+    <ul>
+      <li>Arquivos .xls antigos (Excel 97-2003) não são compatíveis; salve como .xlsx ou CSV.</li>
+      <li>Um produto por linha. Fórmulas são lidas pelo último valor salvo; células mescladas, comentários e imagens são ignorados.</li>
+      <li>Datas e porcentagens são lidas como números.</li>
+      <li>As variantes só são agrupadas se você mapear uma coluna de opção de variante.</li>
+      <li>O WooCommerce não tem um campo nativo de custo, então o custo não é exportado para o WooCommerce.</li>
+    </ul>
+  </section>
+
+  <section class="small">
+    <h2>Formatos de número e moeda</h2>
+    <p>Se a sua lista usa vírgula decimal (R$ 1.234,56), a ferramenta detecta isso automaticamente; você também pode mudar em “Formato de número”. O CSV sempre usa ponto decimal e nenhum símbolo de moeda (por exemplo, 1234.56), que é o que os importadores do Shopify e do WooCommerce esperam. Não há conversão de moeda.</p>
+  </section>
+</main>
+<footer class="wrap small">
+  <p class="notaffil">Compatível com os formatos de importação de produtos em CSV do Shopify e do WooCommerce. Sem afiliação, endosso ou patrocínio da Shopify Inc. ou do WooCommerce / Automattic. Shopify e WooCommerce são marcas de seus respectivos proprietários.</p>
+  <p>Código aberto, licença MIT. Leitura de PDF com pdf.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>

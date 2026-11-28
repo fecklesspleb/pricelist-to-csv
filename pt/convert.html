@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Converter lista de preços em PDF para CSV do Shopify e WooCommerce</title>
+<meta name="description" content="Converta uma lista de preços em PDF em um CSV de produtos para Shopify ou WooCommerce. Grátis até 25 produtos, no navegador, sem enviar o arquivo.">
+<link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/convert.html">
+<link rel="alternate" hreflang="en" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="alternate" hreflang="es" href="https://fecklesspleb.github.io/pricelist-to-csv/es/convert.html">
+<link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/convert.html">
+<link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/convert.html">
+<link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand"><a href="../pt/">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <nav class="tools"><a href="../pt/convert.html" aria-current="page">Lista em PDF</a> <a href="../pt/spreadsheet.html">Planilha Excel / CSV</a> <a href="../pt/migrate.html">WooCommerce ↔ Shopify</a></nav>
+</header>
+<p class="wrap langs" id="lang-switch"><span class="small">Idioma:</span> <a href="../convert.html" hreflang="en" lang="en">English</a> <a href="../es/convert.html" hreflang="es" lang="es">Español</a> <a href="../de/convert.html" hreflang="de" lang="de">Deutsch</a> <span lang="pt-BR" aria-current="true">Português (Brasil)</span></p>
+<main class="wrap">
+  <h1>Converter uma lista de preços em PDF</h1>
+  <p class="notice"><strong>Só no seu computador:</strong> o arquivo é lido nesta aba do navegador e nunca é enviado. <strong>PDFs escaneados não são compatíveis</strong> (não há OCR): o PDF precisa ter texto selecionável.</p>
+
+  <div id="drop" class="drop">
+    <p>Arraste um PDF para cá ou</p>
+    <input type="file" id="file" accept="application/pdf,.pdf">
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="mapping" hidden>
+    <h2>1. Mapeie as colunas</h2>
+    <div id="map-cols" class="mapgrid"></div>
+
+    <h2>2. Opções</h2>
+    <div class="opts">
+      <label>Formato de exportação
+        <select id="platform">
+          <option value="shopify">Shopify (cabeçalhos CSV atuais)</option>
+          <option value="shopify-legacy">Shopify (cabeçalhos antigos: Handle, Body (HTML), Variant SKU...)</option>
+          <option value="woo">WooCommerce (importador de produtos nativo)</option>
+        </select></label>
+      <label>Formato de número
+        <select id="numfmt"><option value="us">1,234.56</option><option value="eu">1.234,56</option></select></label>
+      <label>Fornecedor ou marca (se não houver coluna) <input id="vendor" type="text" placeholder="Nome do fornecedor"></label>
+      <label>Nome da opção de variante <input id="optname" type="text" value="Tamanho"></label>
+      <label>Multiplicador sobre o custo quando não há coluna de preço <input id="markup" type="number" step="0.05" min="0" value="2"></label>
+      <label class="chk"><input id="round99" type="checkbox"> Arredondar os preços calculados para .99</label>
+      <label class="chk"><input id="sections" type="checkbox" checked> Usar títulos de seção como tipo / categoria</label>
+      <label>Status do produto
+        <select id="pstatus"><option value="draft">Rascunho (revisar antes de publicar)</option><option value="active">Ativo</option></select></label>
+    </div>
+
+    <h2>3. Prévia e download</h2>
+    <p id="summary" class="small"></p>
+    <p><button id="dl" class="btn" type="button">Baixar CSV</button></p>
+    <p id="paidnote" class="small" hidden>A versão grátis inclui os primeiros <span class="freelimit">25</span> produtos. <span data-paid-live hidden>Uma cópia offline ilimitada deste conversor custa <span class="paid-price">US$ 19, pagamento único</span>. <a class="paid" data-live-label="Comprar a cópia offline" hidden>Comprar a cópia offline</a></span></p>
+    <p class="small"><strong>Revise o CSV antes de importar.</strong> A extração pode errar: confira SKUs, preços e títulos e faça primeiro uma importação pequena.</p>
+    <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>Como usar</h2>
+    <ol>
+      <li>Abra a lista de preços em PDF do seu fornecedor (ela precisa ter texto selecionável).</li>
+      <li>Confira o mapeamento de colunas: SKU, título, preço, custo, preço comparativo, código de barras.</li>
+      <li>Escolha Shopify ou WooCommerce, veja a prévia e baixe o CSV.</li>
+      <li>Importe: no Shopify, em Produtos &gt; Importar; no WooCommerce, em Produtos &gt; Todos os produtos &gt; Importar.</li>
+    </ol>
+  </section>
+
+  <section class="small">
+    <h2>Limitações</h2>
+    <ul>
+      <li>PDFs escaneados ou só com imagens: não compatíveis.</li>
+      <li>As tabelas precisam ter um produto por linha (descrições quebradas em várias linhas são unidas). Páginas giradas e tabelas em imagem não são lidas.</li>
+      <li>As variantes só são agrupadas se você mapear uma coluna de opção de variante; linhas com o mesmo título viram um único produto.</li>
+      <li>O WooCommerce não tem um campo nativo de custo, então o custo não é exportado para o WooCommerce. A marca também não.</li>
+    </ul>
+  </section>
+
+  <section class="small">
+    <h2>Formatos de número e moeda</h2>
+    <p>Se a sua lista usa vírgula decimal (R$ 1.234,56), a ferramenta detecta isso automaticamente; você também pode mudar em “Formato de número”. O CSV sempre usa ponto decimal e nenhum símbolo de moeda (por exemplo, 1234.56), que é o que os importadores do Shopify e do WooCommerce esperam. Não há conversão de moeda.</p>
+  </section>
+</main>
+<footer class="wrap small">
+  <p class="notaffil">Compatível com os formatos de importação de produtos em CSV do Shopify e do WooCommerce. Sem afiliação, endosso ou patrocínio da Shopify Inc. ou do WooCommerce / Automattic. Shopify e WooCommerce são marcas de seus respectivos proprietários.</p>
+  <p>Código aberto, licença MIT. Leitura de PDF com pdf.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>
