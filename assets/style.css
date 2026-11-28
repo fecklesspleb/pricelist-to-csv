@@ -30,3 +30,9 @@ table { border-collapse: collapse; font-size:.85rem; }
 th, td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; white-space:nowrap; }
 th { position: sticky; top:0; background:#f6f8fa; }
 footer.wrap { margin-top:3rem; padding-bottom:2rem; border-top:1px solid var(--line); }
+header.wrap { flex-wrap: wrap; gap: 8px 16px; }
+nav.tools a { margin-left: 12px; white-space: nowrap; } nav.tools a[aria-current] { font-weight: 600; color: var(--fg); text-decoration: none; }
+.langs { font-size: .85rem; margin: 6px auto 0; } .langs a, .langs span[aria-current] { margin-right: 10px; } .langs span[aria-current] { font-weight: 600; }
+.cards h3 { margin-bottom: .3rem; }
+#mwarn li { margin: 2px 0; }
+[hidden] { display: none !important; }

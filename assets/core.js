@@ -84,14 +84,18 @@ function mergeFrags(items, fs) {
 
 // ---------- Header detection ----------
 const HEADER_WORDS = /\b(sku|item|code|part|art|model|ref|style|upc|ean|gtin|barcode|isbn|desc|description|product|name|title|price|cost|msrp|srp|rrp|retail|wholesale|dealer|net|unit|qty|quantity|stock|size|color|colour|brand|vendor|manufacturer|category|pack|uom|weight|case|list|map|each|ea)\b|#/i;
+// Spanish / German / Portuguese header stems (no trailing \b: JS \b is ASCII-only).
+const HEADER_WORDS_INTL = /\b(precio|pre\u00e7o|preco|preis|coste|costo|custo|referencia|refer\u00eancia|c\u00f3digo|codigo|artikel|bezeichnung|beschreibung|descripci|descri\u00e7|nombre|nome|produto|producto|marca|marke|hersteller|fabricante|cantidad|quantidade|menge|existencias|estoque|lager|talla|tamanho|gr\u00f6\u00dfe|farbe|categor|kategorie|pvp|uvp|einkaufspreis|verkaufspreis|neto|netto|unidad|einheit)/i;
+function isHeaderWord(s) { return HEADER_WORDS.test(s) || HEADER_WORDS_INTL.test(s); }
 
-function normLabel(s) { return s.toLowerCase().replace(/[^a-z0-9#]+/g, " ").trim(); }
+function normLabel(s) { return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9#\u00df]+/g, " ").trim(); }
+export { isHeaderWord, normLabel };
 
 export function findHeader(pages) {
   let best = null;
   pages.forEach((p, pi) => p.lines.slice(0, 40).forEach((l, li) => {
     if (l.frags.length < 2) return;
-    const hits = l.frags.filter(f => HEADER_WORDS.test(f.str) && !/\d{3,}/.test(f.str)).length;
+    const hits = l.frags.filter(f => isHeaderWord(f.str) && !/\d{3,}/.test(f.str)).length;
     if (hits < 2 || hits / l.frags.length < 0.6) return;
     const score = hits - (l.frags.length - hits) * 0.5;
     if (!best || score > best.score) best = { pi, li, score, line: l };
@@ -302,28 +306,31 @@ export function extractTable(rawPages) {
 // ---------- Mapping ----------
 export function guessMapping(headers, rows, moneyCols = []) {
   const used = new Set(); const map = headers.map(() => "ignore");
+  // English first, then Spanish / German / Portuguese stems. Headers are matched after accent folding.
   const rules = [
-    ["barcode", /\b(upc|ean|gtin|barcode|isbn)\b/i],
-    ["compare", /\b(compare|was|original|msrp|srp|rrp|retail|list)\b/i],
-    ["cost", /\b(cost|wholesale|dealer|net|your price|trade|unit price|each|ea)\b/i],
-    ["price", /\b(price|sell|sale)\b/i],
-    ["sku", /(\bsku\b|#|\bcode\b|\bpart\b|\bmodel\b|\bref\b|\bstyle\b|\bitem\b(?!\s*desc)|\bart\b|\bno\b|\bnr\b|\bnumber\b)/i],
-    ["option", /\b(size|colou?r|variant|option|finish|flavou?r)\b/i],
-    ["vendor", /\b(vendor|brand|manufacturer|mfr|maker)\b/i],
-    ["type", /\b(category|type|group|department|class)\b/i],
-    ["qty", /\b(qty|quantity|stock|on hand|available|inventory)\b/i],
-    ["tags", /\btags?\b/i],
-    ["title", /\b(name|title|product|description|desc|item description)\b/i],
+    ["barcode", /\b(upc|ean|gtin|barcode|isbn|c[oó]digo de barras|strichcode)\b/i],
+    ["compare", /\b(compare|was|original|msrp|srp|rrp|retail|list|pvp|uvp|pvpr)\b|precio (de )?venta al publico|preco (de )?venda sugerido|unverbindliche/i],
+    ["cost", /\b(cost|wholesale|dealer|net|your price|trade|unit price|each|ea|coste|costo|custo|neto|netto|ek|mayorista|atacado|einkauf\w*|haendler\w*|handler\w*|distribuidor)\b/i],
+    ["price", /\b(price|sell|sale|precio|preco|preis|vk|verkaufspreis|venta|venda)\b/i],
+    ["sku", /(\bsku\b|#|\bcode\b|\bpart\b|\bmodel\b|\bref\b|\bstyle\b|\bitem\b(?!\s*desc)|\bart\b|\bno\b|\bnr\b|\bnumber\b|\breferencia\b|\bcodigo\b|\bartikelnummer\b|\bartikel ?nr\b|\bmodelo\b|\bcod\b)/i],
+    ["option", /\b(size|colou?r|variant|option|finish|flavou?r|talla|tamano|tamanho|groesse|grosse|farbe|cor|variante|opcion|opcao)\b/i],
+    ["vendor", /\b(vendor|brand|manufacturer|mfr|maker|marca|marke|hersteller|fabricante)\b/i],
+    ["type", /\b(category|type|group|department|class|categoria|kategorie|tipo|familia|warengruppe|gruppe)\b/i],
+    ["qty", /\b(qty|quantity|stock|on hand|available|inventory|cantidad|quantidade|menge|bestand|lager|existencias|estoque|cant)\b/i],
+    ["tags", /\b(tags?|etiquetas?|schlagworte?)\b/i],
+    ["title", /\b(name|title|product|description|desc|item description|nombre|nome|producto|produto|descripcion|descricao|bezeichnung|beschreibung|artikelbezeichnung|titulo)\b/i],
   ];
-  headers.forEach((h, i) => {
-    if (/\b(pack|moq|min|uom|case|weight|unit of)\b/i.test(h)) return;
+  const fold = (h) => String(h || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\u00df/g, "ss").replace(/[._\-/]+/g, " ");
+  headers.forEach((h0, i) => {
+    const h = fold(h0);
+    if (/\b(pack|moq|min|uom|case|weight|unit of|peso|gewicht|embalaje|embalagem|vpe|unidad de venta)\b/i.test(h)) return;
     for (const [f, re] of rules) if (!used.has(f) && re.test(h)) {
       if (["price", "cost", "compare"].includes(f) && moneyCols.length && !moneyCols.includes(i)) continue;
       map[i] = f; used.add(f); break;
     }
   });
   // second descriptive column -> description
-  headers.forEach((h, i) => { if (map[i] === "ignore" && used.has("title") && !used.has("description") && /\b(desc|description|details)\b/i.test(h)) { map[i] = "description"; used.add("description"); } });
+  headers.forEach((h, i) => { if (map[i] === "ignore" && used.has("title") && !used.has("description") && /\b(desc|description|details|descripcion|descricao|beschreibung|detalles|detalhes)\b/i.test(fold(h))) { map[i] = "description"; used.add("description"); } });
   // If there is a compare (MSRP) and a cost but no explicit sell price, use MSRP as the sell price.
   if (!used.has("price") && used.has("compare") && used.has("cost")) { map[map.indexOf("compare")] = "price"; }
   else if (!used.has("price") && used.has("compare") && !used.has("cost")) { map[map.indexOf("compare")] = "price"; }
@@ -343,17 +350,17 @@ function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").
 // opts: {numFmt, vendor, optionName, markup, round99, useSections, status}
 export function buildProducts(rows, map, opts = {}) {
   const get = (r, f) => { const i = map.indexOf(f); return i >= 0 ? (r.cells[i] || "").trim() : ""; };
-  const fmt = opts.numFmt || "us"; const items = []; const warnings = [];
+  const fmt = opts.numFmt || "us"; const items = []; const warnings = []; const warnCodes = [];
   rows.forEach((r, n) => {
     const title = get(r, "title") || get(r, "description") || get(r, "sku");
-    if (!title) { warnings.push(`Row ${n + 1}: no title, skipped`); return; }
+    if (!title) { warnings.push(`Row ${n + 1}: no title, skipped`); warnCodes.push({ code: "noTitle", row: n + 1 }); return; }
     const cost = parseMoney(get(r, "cost"), fmt);
     let price = parseMoney(get(r, "price"), fmt);
     const compare = parseMoney(get(r, "compare"), fmt);
     if (price == null && cost != null && opts.markup) {
       price = cost * opts.markup; if (opts.round99) price = Math.max(0.99, Math.ceil(price) - 0.01);
     }
-    if (price == null) warnings.push(`Row ${n + 1} (${title.slice(0, 40)}): no price`);
+    if (price == null) { warnings.push(`Row ${n + 1} (${title.slice(0, 40)}): no price`); warnCodes.push({ code: "noPrice", row: n + 1, title: title.slice(0, 40) }); }
     const qtyRaw = get(r, "qty").replace(/[^\d-]/g, "");
     items.push({
       title, sku: get(r, "sku"), description: map.includes("title") ? get(r, "description") : "",
@@ -374,7 +381,7 @@ export function buildProducts(rows, map, opts = {}) {
     handles.set(h, 1);
     const g = { handle: h, variants: [it] }; groups.push(g); byKey.set(key, g);
   }
-  return { groups, warnings, optionName: opts.optionName || "Size", status: opts.status || "draft" };
+  return { groups, warnings, warnCodes, optionName: opts.optionName || "Size", status: opts.status || "draft" };
 }
 
 // ---------- CSV ----------
