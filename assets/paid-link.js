@@ -12,6 +12,7 @@ export function wirePaidLinks() {
   document.querySelectorAll("a.paid").forEach((a) => {
     if (live) {
       a.href = GUMROAD_URL;
+      a.referrerPolicy = "origin";
       a.hidden = false;
       if (a.dataset.liveLabel) a.textContent = a.dataset.liveLabel;
     } else {

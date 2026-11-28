@@ -109,7 +109,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("dl").addEventListener("click", download);
   const live = !!(GUMROAD_URL && /^https?:\/\//i.test(GUMROAD_URL) && !/TODO/i.test(GUMROAD_URL));
   document.querySelectorAll("a.paid").forEach(a => {
-    if (live) { a.href = GUMROAD_URL; a.hidden = false; if (a.dataset.liveLabel) a.textContent = a.dataset.liveLabel; }
+    if (live) { a.href = GUMROAD_URL; a.referrerPolicy = "origin"; a.hidden = false; if (a.dataset.liveLabel) a.textContent = a.dataset.liveLabel; }
     else { a.removeAttribute("href"); a.hidden = true; }
   });
   $("freelimit").textContent = FREE_PRODUCT_LIMIT;
