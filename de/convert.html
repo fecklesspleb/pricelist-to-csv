@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PDF-Preisliste in CSV für Shopify und WooCommerce umwandeln</title>
+<meta name="description" content="Wandle eine PDF-Preisliste in eine Produkt-CSV für Shopify oder WooCommerce um. Kostenlos bis 25 Produkte, direkt im Browser, ohne Upload.">
+<link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/de/convert.html">
+<link rel="alternate" hreflang="en" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="alternate" hreflang="es" href="https://fecklesspleb.github.io/pricelist-to-csv/es/convert.html">
+<link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/convert.html">
+<link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/convert.html">
+<link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand"><a href="../de/">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <nav class="tools"><a href="../de/convert.html" aria-current="page">PDF-Preisliste</a> <a href="../de/spreadsheet.html">Excel-/CSV-Preisliste</a> <a href="../de/migrate.html">WooCommerce ↔ Shopify</a></nav>
+</header>
+<p class="wrap langs" id="lang-switch"><span class="small">Sprache:</span> <a href="../convert.html" hreflang="en" lang="en">English</a> <a href="../es/convert.html" hreflang="es" lang="es">Español</a> <span lang="de" aria-current="true">Deutsch</span> <a href="../pt/convert.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></p>
+<main class="wrap">
+  <h1>PDF-Preisliste umwandeln</h1>
+  <p class="notice"><strong>Nur lokal:</strong> Deine Datei wird in diesem Browser-Tab gelesen und nie hochgeladen. <strong>Gescannte PDFs werden nicht unterstützt</strong> (keine Texterkennung): Das PDF muss markierbaren Text enthalten.</p>
+
+  <div id="drop" class="drop">
+    <p>PDF hierher ziehen oder</p>
+    <input type="file" id="file" accept="application/pdf,.pdf">
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="mapping" hidden>
+    <h2>1. Spalten zuordnen</h2>
+    <div id="map-cols" class="mapgrid"></div>
+
+    <h2>2. Optionen</h2>
+    <div class="opts">
+      <label>Exportformat
+        <select id="platform">
+          <option value="shopify">Shopify (aktuelle CSV-Spaltenköpfe)</option>
+          <option value="shopify-legacy">Shopify (ältere Spaltenköpfe: Handle, Body (HTML), Variant SKU …)</option>
+          <option value="woo">WooCommerce (integrierter Produkt-Importer)</option>
+        </select></label>
+      <label>Zahlenformat
+        <select id="numfmt"><option value="us">1,234.56</option><option value="eu">1.234,56</option></select></label>
+      <label>Hersteller (falls keine Spalte vorhanden) <input id="vendor" type="text" placeholder="Name des Lieferanten"></label>
+      <label>Name der Variantenoption <input id="optname" type="text" value="Größe"></label>
+      <label>Aufschlagfaktor auf den EK, wenn es keine Preisspalte gibt <input id="markup" type="number" step="0.05" min="0" value="2"></label>
+      <label class="chk"><input id="round99" type="checkbox"> Berechnete Preise auf .99 runden</label>
+      <label class="chk"><input id="sections" type="checkbox" checked> Abschnittsüberschriften als Produkttyp / Kategorie verwenden</label>
+      <label>Produktstatus
+        <select id="pstatus"><option value="draft">Entwurf (vor dem Veröffentlichen prüfen)</option><option value="active">Aktiv</option></select></label>
+    </div>
+
+    <h2>3. Vorschau und Download</h2>
+    <p id="summary" class="small"></p>
+    <p><button id="dl" class="btn" type="button">CSV herunterladen</button></p>
+    <p id="paidnote" class="small" hidden>Die kostenlose Version enthält die ersten <span class="freelimit">25</span> Produkte. <span data-paid-live hidden>Eine unbegrenzte Offline-Version dieses Konverters kostet <span class="paid-price">19 USD einmalig</span>. <a class="paid" data-live-label="Offline-Version kaufen" hidden>Offline-Version kaufen</a></span></p>
+    <p class="small"><strong>Prüfe die CSV vor dem Import.</strong> Die Erkennung kann Fehler machen: Kontrolliere Artikelnummern, Preise und Titel und teste zuerst mit wenigen Produkten.</p>
+    <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>So geht&#x27;s</h2>
+    <ol>
+      <li>Öffne die PDF-Preisliste deines Lieferanten (sie muss markierbaren Text enthalten).</li>
+      <li>Prüfe die Spaltenzuordnung: Artikelnummer, Titel, Preis, Einkaufspreis, Vergleichspreis, EAN.</li>
+      <li>Wähle Shopify oder WooCommerce, prüfe die Vorschau und lade die CSV herunter.</li>
+      <li>Importieren: in Shopify unter Produkte &gt; Importieren, in WooCommerce unter Produkte &gt; Alle Produkte &gt; Importieren.</li>
+    </ol>
+  </section>
+
+  <section class="small">
+    <h2>Grenzen</h2>
+    <ul>
+      <li>Gescannte PDFs oder reine Bild-PDFs: nicht unterstützt.</li>
+      <li>Tabellen brauchen ein Produkt pro Zeile (umbrochene Beschreibungen werden zusammengefügt). Gedrehte Seiten und Tabellen als Bild werden nicht gelesen.</li>
+      <li>Varianten werden nur gruppiert, wenn du eine Spalte als Variantenoption zuordnest; Zeilen mit gleichem Titel werden dann ein Produkt.</li>
+      <li>WooCommerce hat kein eigenes Feld für den Einkaufspreis, daher wird er für WooCommerce nicht exportiert. Der Hersteller ebenfalls nicht.</li>
+    </ul>
+  </section>
+
+  <section class="small">
+    <h2>Zahlen- und Währungsformate</h2>
+    <p>Nutzt deine Liste das Format mit Dezimalkomma (1.234,56 €), erkennt das Tool das automatisch; unter „Zahlenformat“ kannst du es ändern. Die CSV verwendet immer einen Dezimalpunkt und kein Währungssymbol (z. B. 1234.56) – so erwarten es die Importer von Shopify und WooCommerce. Währungen werden nicht umgerechnet.</p>
+  </section>
+</main>
+<footer class="wrap small">
+  <p class="notaffil">Kompatibel mit den CSV-Produktimportformaten von Shopify und WooCommerce. Nicht mit Shopify Inc. oder WooCommerce / Automattic verbunden und weder von ihnen unterstützt noch gesponsert. Shopify und WooCommerce sind Marken ihrer jeweiligen Inhaber.</p>
+  <p>Open Source, MIT-Lizenz. PDF-Verarbeitung mit pdf.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>
