@@ -6,6 +6,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Converter: PDF price list to Shopify / WooCommerce CSV</title>
+<meta name="description" content="Map columns in a text-based supplier PDF and download a Shopify or WooCommerce product CSV. Runs locally; first 25 products are free.">
+<link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<meta property="og:title" content="Converter: PDF price list to Shopify / WooCommerce CSV">
+<meta property="og:description" content="Map columns in a text-based supplier PDF and download a Shopify or WooCommerce product CSV. Runs locally; first 25 products are free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/app.js"></script>
@@ -50,7 +56,7 @@
     <h2>3. Preview and download</h2>
     <p id="summary" class="small"></p>
     <p><button id="dl" class="btn" type="button">Download CSV</button></p>
-    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. An unlimited offline copy of this converter is <span class="paid-price">$19 one-time</span>. <a class="paid" data-live-label="Buy the offline copy" hidden>Buy the offline copy</a></p>
+    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. A ready-made offline copy, with no product cap, is <span class="paid-price">$19 one-time</span>; the code is open source (MIT), and buying the copy supports the project. <a class="paid" data-live-label="Buy the offline copy" hidden rel="noopener" referrerpolicy="origin">Buy the offline copy</a></p>
     <p class="small"><strong>Review the CSV before importing.</strong> Extraction can be wrong; check SKUs, prices and titles, and try a small import first.</p>
     <div class="scroll"><table id="preview"></table></div>
   </section>

@@ -9,15 +9,22 @@ compatible with Shopify (current and legacy headers) and the WooCommerce built-i
 
 Live (free site): https://fecklesspleb.github.io/pricelist-to-csv/
 
+The free preview shows every row and lets you download the first 25 products. A ready-made offline
+copy, with no product cap, is sold for $19: https://pcfixitkits.gumroad.com/l/brxehv?utm_source=gh_readme_converter&utm_medium=web&utm_campaign=first_sales&referrer=https%3A%2F%2Fgithub.com%2Ffecklesspleb%2Fpricelist-to-csv
+
+That packaged zip is a convenience you can open from a file on your computer. The code is open
+source (MIT). Buying the copy supports the project. The public repository stays available to use
+or modify. 30-day refund if it does not convert; try the free preview first.
+
 ## Files
 
 | Path | What |
 |---|---|
-| `index.html` | Landing page (free tier + paid-tier placeholder) |
+| `index.html` | Landing page (free preview + ready-made offline copy) |
 | `convert.html` | The converter |
 | `assets/core.js` | Pure extraction + CSV logic (no DOM) |
 | `assets/app.js` | Converter UI |
-| `assets/config.js` | `GUMROAD_URL` (placeholder `GUMROAD_URL_TODO`), `PAID_PRICE_LABEL`, `FREE_PRODUCT_LIMIT` (25) |
+| `assets/config.js` | `GUMROAD_URL` (tagged buy link), `PAID_PRICE_LABEL`, `FREE_PRODUCT_LIMIT` (25) |
 | `assets/style.css` | Styles |
 | `vendor/pdfjs/` | pdf.js 6.5.438 (Apache-2.0), `.mjs` renamed to `.js` |
 | `NOTES.md` | Header sources (official docs) and design notes |
@@ -34,6 +41,12 @@ Live (free site): https://fecklesspleb.github.io/pricelist-to-csv/
 5. Lines with a money value are rows; short lines just below a row are joined as wrapped text; single-cell lines
    followed by rows are section headings (optionally used as product type / category); "Page n of m" footers are dropped.
 6. The user confirms the column mapping, then a CSV is built. Products default to **draft** status.
+
+## What it does not do
+
+* Scanned or image-only PDFs are not supported. There is no OCR.
+* It does not import images, product categories from Shopify's taxonomy, or weights.
+* It does not connect to your store. You import the CSV yourself.
 
 ## Local run
 
