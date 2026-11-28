@@ -1,0 +1,6 @@
+# Note: crawlers only read robots.txt at the host root (fecklesspleb.github.io/robots.txt).
+# This copy documents intent and the sitemap location; submit the sitemap in Search Console.
+User-agent: *
+Allow: /
+
+Sitemap: https://fecklesspleb.github.io/pricelist-to-csv/sitemap.xml

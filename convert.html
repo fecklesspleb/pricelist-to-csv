@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Converter: PDF price list to Shopify / WooCommerce CSV</title>
-<meta name="description" content="Map columns in a text-based supplier PDF and download a Shopify or WooCommerce product CSV. Runs locally; first 25 products are free.">
+<title>PDF price list to Shopify / WooCommerce CSV converter</title>
+<meta name="description" content="Convert a supplier&#x27;s PDF price list into a Shopify or WooCommerce product CSV. Free for up to 25 products, runs in your browser, no upload.">
 <link rel="canonical" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
-<meta property="og:title" content="Converter: PDF price list to Shopify / WooCommerce CSV">
-<meta property="og:description" content="Map columns in a text-based supplier PDF and download a Shopify or WooCommerce product CSV. Runs locally; first 25 products are free.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="alternate" hreflang="en" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
+<link rel="alternate" hreflang="es" href="https://fecklesspleb.github.io/pricelist-to-csv/es/convert.html">
+<link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/convert.html">
+<link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/convert.html">
+<link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/convert.html">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/app.js"></script>
 </head>
 <body>
 <header class="wrap">
-  <p class="brand"><a href="index.html">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <p class="brand"><a href="./">PriceList&nbsp;→&nbsp;CSV</a></p>
+  <nav class="tools"><a href="convert.html" aria-current="page">PDF price list</a> <a href="spreadsheet.html">Excel / CSV price list</a> <a href="migrate.html">WooCommerce ↔ Shopify</a></nav>
 </header>
+<p class="wrap langs" id="lang-switch"><span class="small">Language:</span> <span lang="en" aria-current="true">English</span> <a href="es/convert.html" hreflang="es" lang="es">Español</a> <a href="de/convert.html" hreflang="de" lang="de">Deutsch</a> <a href="pt/convert.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></p>
 <main class="wrap">
   <h1>Convert a PDF price list</h1>
   <p class="notice"><strong>Local only:</strong> your file is read in this browser tab and never uploaded. <strong>Scanned PDFs are not supported</strong> (no OCR): the PDF must contain selectable text.</p>
@@ -56,9 +59,19 @@
     <h2>3. Preview and download</h2>
     <p id="summary" class="small"></p>
     <p><button id="dl" class="btn" type="button">Download CSV</button></p>
-    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. A ready-made offline copy, with no product cap, is <span class="paid-price">$19 one-time</span>; the code is open source (MIT), and buying the copy supports the project. <a class="paid" data-live-label="Buy the offline copy" hidden rel="noopener" referrerpolicy="origin">Buy the offline copy</a></p>
+    <p id="paidnote" class="small" hidden>The free tier includes the first <span class="freelimit">25</span> products. <span data-paid-live hidden>An unlimited offline copy of this converter is <span class="paid-price">$19 one-time</span>. <a class="paid" data-live-label="Buy the offline copy" hidden>Buy the offline copy</a></span></p>
     <p class="small"><strong>Review the CSV before importing.</strong> Extraction can be wrong; check SKUs, prices and titles, and try a small import first.</p>
     <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Open the PDF price list your supplier sent (it must contain selectable text).</li>
+      <li>Check the column mapping: SKU, title, price, cost, compare-at price, barcode.</li>
+      <li>Pick Shopify or WooCommerce, preview, and download the CSV.</li>
+      <li>Import it: in Shopify, Products &gt; Import; in WooCommerce, Products &gt; All Products &gt; Import.</li>
+    </ol>
   </section>
 
   <section class="small">
@@ -70,9 +83,15 @@
       <li>WooCommerce has no core cost field, so cost is not exported for WooCommerce. Vendor is not exported for WooCommerce either.</li>
     </ul>
   </section>
+
+  <section class="small">
+    <h2>Number and currency formats</h2>
+    <p>The tool detects 1,234.56 and 1.234,56 in your file; you can override it under Number format. The CSV always uses a dot as the decimal separator and no currency symbol (for example 1234.56), which is what the Shopify and WooCommerce importers expect. Currencies are not converted.</p>
+  </section>
 </main>
 <footer class="wrap small">
-  <p>Compatible with the Shopify and WooCommerce product CSV import formats. Not affiliated with, endorsed by, or sponsored by Shopify Inc. or WooCommerce / Automattic. Shopify and WooCommerce are trademarks of their respective owners.</p>
+  <p class="notaffil">Compatible with the Shopify and WooCommerce product CSV import formats. Not affiliated with, endorsed by, or sponsored by Shopify Inc. or WooCommerce / Automattic. Shopify and WooCommerce are trademarks of their respective owners.</p>
+  <p>Open source, MIT License. PDF parsing by pdf.js (Apache-2.0).</p>
 </footer>
 </body>
 </html>
