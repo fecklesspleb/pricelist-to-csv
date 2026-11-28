@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PDF price list to Shopify / WooCommerce CSV, in your browser</title>
+<meta name="description" content="Turn a supplier's PDF price list into a product import CSV compatible with Shopify and WooCommerce. Runs locally in your browser; your file is never uploaded.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap">
+  <p class="brand">PriceList&nbsp;→&nbsp;CSV</p>
+  <nav><a href="convert.html">Open the converter</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Supplier PDF price list → product import CSV</h1>
+    <p class="lead">Drop in the PDF price list your supplier sent. Get a CSV you can import into Shopify or WooCommerce, with SKU, title, price, cost, compare-at price, vendor and barcode filled in.</p>
+    <p><a class="btn" href="convert.html">Convert a PDF now (free)</a></p>
+    <p class="small">Runs 100% in your browser. Your file is never uploaded anywhere.</p>
+  </section>
+
+  <section>
+    <h2>Who it's for</h2>
+    <ul>
+      <li>Shop owners adding a new supplier's catalog without retyping it.</li>
+      <li>Store assistants and freelancers who get price lists as PDFs and need an import file.</li>
+      <li>Anyone updating costs and prices from a new season's supplier price sheet.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol>
+      <li>Open a text-based PDF price list (the kind where you can select the text).</li>
+      <li>The tool finds the table rows and columns, including multi-page lists, repeated headers and side-by-side tables.</li>
+      <li>You confirm which column is SKU, title, price, cost and so on, set a vendor name or a markup on cost, and preview the result.</li>
+      <li>Download a CSV with Shopify's current product CSV headers, Shopify's older (legacy) headers, or WooCommerce's product importer headers. Products are created as drafts by default so you can review them first.</li>
+    </ol>
+  </section>
+
+  <section class="tiers">
+    <div class="tier">
+      <h2>Free</h2>
+      <ul>
+        <li>Full preview of every row, no watermark.</li>
+        <li>CSV download of the first 25 products.</li>
+        <li>No sign-up, no upload.</li>
+      </ul>
+      <p><a class="btn" href="convert.html">Use the free converter</a></p>
+    </div>
+    <div class="tier">
+      <h2>Full file <span class="badge">placeholder</span></h2>
+      <ul>
+        <li>CSV download of every product in the file.</li>
+        <li>Price per file: PRICE_TODO.</li>
+      </ul>
+      <p><a class="btn ghost" href="#GUMROAD_URL_TODO" title="Placeholder: the paid tier is not live yet">Buy full file (not available yet)</a></p>
+      <p class="small">GUMROAD_URL_TODO: the paid tier is not on sale yet.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does not do</h2>
+    <ul>
+      <li><strong>Scanned or image-only PDFs are not supported.</strong> There is no OCR. If you can't select the text in your PDF viewer, this tool can't read it.</li>
+      <li>It does not import images, product categories from Shopify's taxonomy, or weights.</li>
+      <li>It does not connect to your store. You import the CSV yourself.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Privacy</h2>
+    <p>Your PDF is processed locally in your browser with the open-source pdf.js library, which is served from this site. Nothing is uploaded, and this site has no analytics, no trackers, no cookies and no server-side code.</p>
+  </section>
+
+  <section>
+    <h2>No guarantee</h2>
+    <p>PDF layouts vary a lot, and extraction can be wrong. Always review the CSV before you import it, and try a small import first. The software is provided as is, without warranty (MIT License).</p>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Compatible with the Shopify and WooCommerce product CSV import formats. Not affiliated with, endorsed by, or sponsored by Shopify Inc. or WooCommerce / Automattic. Shopify and WooCommerce are trademarks of their respective owners.</p>
+  <p>Open source, MIT License. PDF parsing by pdf.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>

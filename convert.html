@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Converter: PDF price list to Shopify / WooCommerce CSV</title>
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="brand"><a href="index.html">PriceList&nbsp;→&nbsp;CSV</a></p>
+</header>
+<main class="wrap">
+  <h1>Convert a PDF price list</h1>
+  <p class="notice"><strong>Local only:</strong> your file is read in this browser tab and never uploaded. <strong>Scanned PDFs are not supported</strong> (no OCR): the PDF must contain selectable text.</p>
+
+  <div id="drop" class="drop">
+    <p>Drop a PDF here, or</p>
+    <input type="file" id="file" accept="application/pdf,.pdf">
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="mapping" hidden>
+    <h2>1. Map the columns</h2>
+    <div id="map-cols" class="mapgrid"></div>
+
+    <h2>2. Options</h2>
+    <div class="opts">
+      <label>Export format
+        <select id="platform">
+          <option value="shopify">Shopify (current CSV headers)</option>
+          <option value="shopify-legacy">Shopify (legacy headers: Handle, Body (HTML), Variant SKU...)</option>
+          <option value="woo">WooCommerce (built-in product importer)</option>
+        </select></label>
+      <label>Number format
+        <select id="numfmt"><option value="us">1,234.56</option><option value="eu">1.234,56</option></select></label>
+      <label>Vendor (if no vendor column) <input id="vendor" type="text" placeholder="Supplier name"></label>
+      <label>Variant option name <input id="optname" type="text" value="Size"></label>
+      <label>Markup on cost when there is no price column <input id="markup" type="number" step="0.05" min="0" value="2"></label>
+      <label class="chk"><input id="round99" type="checkbox"> Round marked-up prices to .99</label>
+      <label class="chk"><input id="sections" type="checkbox" checked> Use section headings as product type / category</label>
+      <label>Product status
+        <select id="pstatus"><option value="draft">Draft (review before publishing)</option><option value="active">Active</option></select></label>
+    </div>
+
+    <h2>3. Preview and download</h2>
+    <p id="summary" class="small"></p>
+    <p><button id="dl" class="btn" type="button">Download CSV</button></p>
+    <p id="paidnote" class="small" hidden>The free tier includes the first <span id="freelimit">25</span> products. Full-file downloads: <a class="paid" href="#GUMROAD_URL_TODO">paid tier (placeholder, not available yet)</a>.</p>
+    <p class="small"><strong>Review the CSV before importing.</strong> Extraction can be wrong; check SKUs, prices and titles, and try a small import first.</p>
+    <div class="scroll"><table id="preview"></table></div>
+  </section>
+
+  <section class="small">
+    <h2>Limits</h2>
+    <ul>
+      <li>Scanned or image-only PDFs: not supported.</li>
+      <li>Tables must have one product per line (wrapped description lines are joined). Rotated pages and tables drawn as images are not read.</li>
+      <li>Variants are grouped only when you map a variant option column; rows with the same title then become one product.</li>
+      <li>WooCommerce has no core cost field, so cost is not exported for WooCommerce. Vendor is not exported for WooCommerce either.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Compatible with the Shopify and WooCommerce product CSV import formats. Not affiliated with, endorsed by, or sponsored by Shopify Inc. or WooCommerce / Automattic. Shopify and WooCommerce are trademarks of their respective owners.</p>
+</footer>
+</body>
+</html>
