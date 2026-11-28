@@ -10,7 +10,8 @@ const state = { table: null, map: [], fileName: "" };
 window.PricelistApp = { state, core }; // used by the automated tests
 
 export async function readPdf(buf) {
-  const doc = await pdfjs.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, stopAtErrors: false }).promise;
+  const task = pdfjs.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, useSystemFonts: true, stopAtErrors: false });
+  const doc = await task.promise;
   const pages = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
@@ -19,7 +20,7 @@ export async function readPdf(buf) {
       .map(it => ({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: Math.abs(it.transform[3]) || it.height || 10 }));
     pages.push({ items });
   }
-  await doc.destroy();
+  await task.destroy();
   return pages;
 }
 window.PricelistApp.readPdf = readPdf;
@@ -106,6 +107,10 @@ window.addEventListener("DOMContentLoaded", () => {
   drop.addEventListener("drop", e => onFile(e.dataTransfer.files[0]));
   ["platform", "numfmt", "vendor", "optname", "markup", "round99", "sections", "pstatus"].forEach(id => $(id).addEventListener("input", () => state.table && renderPreview()));
   $("dl").addEventListener("click", download);
-  if (GUMROAD_URL && !GUMROAD_URL.endsWith("_TODO")) document.querySelectorAll("a.paid").forEach(a => { a.href = GUMROAD_URL; a.textContent = "buy the full file"; });
+  const live = !!(GUMROAD_URL && /^https?:\/\//i.test(GUMROAD_URL) && !/TODO/i.test(GUMROAD_URL));
+  document.querySelectorAll("a.paid").forEach(a => {
+    if (live) { a.href = GUMROAD_URL; a.hidden = false; if (a.dataset.liveLabel) a.textContent = a.dataset.liveLabel; }
+    else { a.removeAttribute("href"); a.hidden = true; }
+  });
   $("freelimit").textContent = FREE_PRODUCT_LIMIT;
 });
