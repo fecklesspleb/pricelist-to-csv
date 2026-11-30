@@ -134,7 +134,7 @@ Checked on 2026-11-28 (America/New_York).
 
 * Only pdf.js 6.5.438 (Apache-2.0, `vendor/pdfjs/LICENSE`). The spreadsheet reader uses browser built-ins.
 
-## QA fixes 2026-11-30 (PLC-001, PLC-002) — local only, not published
+## QA fixes 2026-11-30 (PLC-001, PLC-002, PLC-003) — local only, not published
 
 Quill's first-pass bugs on the live converter. Staged in `site/` only. Gumroad product and
 offline zips were not changed. Pre-change backup: `site-backup-1130-qa/`.
@@ -167,4 +167,36 @@ offline zips were not changed. Pre-change backup: `site-backup-1130-qa/`.
   match, so a later regen will keep the label and icon. The generator was not run, to leave the
   English home-page Search Console meta tag untouched. Paid/offline sources and zips were not
   regenerated.
+
+### PLC-003: language switcher sat outside a landmark
+
+* On all 16 pages, `#lang-switch` was a `<p class="wrap langs">` placed between
+  `</header>` and `<main>` as a direct child of `<body>`. axe-core rule `region`
+  (“All page content must be contained by landmarks”), impact moderate, was the
+  only remaining axe violation on those pages.
+* Fix: the existing `<p id="lang-switch">` is wrapped in
+  `<nav aria-label="…">` (localized). The `<p>` keeps `class="wrap langs"` and
+  `id="lang-switch"`; link markup, visible “Language:” / “Idioma:” / “Sprache:”
+  text, and hrefs are unchanged. Chosen over moving the switcher into `<header>`
+  because `header.wrap` is a flex row (`display:flex; justify-content:space-between;
+  flex-wrap:wrap; gap: 8px 16px`) and a third flex item, or a `.wrap` nested
+  inside another `.wrap`, would change layout. CSS has no selectors for
+  `#lang-switch` or `p.langs` as a sibling of `header`; `.langs` / `.wrap` still
+  apply to the same `<p>`. `nav` is unstyled (only `nav.tools` is styled), so
+  the wrapping element adds no margin, padding, or typography. Visuals are
+  intended to be identical.
+* `aria-label` values (same word already used as the visible `nav_lang` label,
+  without the colon):
+  * EN: Language
+  * ES: Idioma
+  * DE: Sprache
+  * PT-BR: Idioma
+  Native-speaker review of the ES/DE/PT-BR strings: UNVERIFIED (same as the rest
+  of the es/de/pt copy). The English label does not need translation review.
+* CSS, JS, favicon, sitemap, robots, and paid/offline sources and zips were not
+  changed. The generator (`tooling/gen_pages.py`) was updated so a later regen
+  keeps the wrapper; `tooling/copy_i18n.py` already had `nav_lang` and now notes
+  that it is also the `aria-label`. The generator was not run, to leave the
+  English home-page Search Console meta tag untouched.
+* Pre-change backup: `site-backup-1130-plc003/`. Local staging only; not published.
 
