@@ -133,3 +133,38 @@ Checked on 2026-11-28 (America/New_York).
 ### Third-party code
 
 * Only pdf.js 6.5.438 (Apache-2.0, `vendor/pdfjs/LICENSE`). The spreadsheet reader uses browser built-ins.
+
+## QA fixes 2026-11-30 (PLC-001, PLC-002) — local only, not published
+
+Quill's first-pass bugs on the live converter. Staged in `site/` only. Gumroad product and
+offline zips were not changed. Pre-change backup: `site-backup-1130-qa/`.
+
+### PLC-001: file picker had no accessible name
+
+* On `convert.html`, `spreadsheet.html` and `migrate.html` (and the es/de/pt copies), `#file` had
+  no `<label>`, `aria-label`, or wrapping `<label>`. axe-core flagged the `label` rule as critical.
+  The visible drop-zone text (“Drop a PDF here, or” and translations) was not associated with the input.
+* Fix: a visually-hidden `<label for="file">` was added immediately before each `#file` input.
+  Visible copy, input `accept` attributes, and click/drop behaviour are unchanged (the label is not
+  visible, so clicking the drop-zone text still does not open the file picker).
+* Label text:
+  * EN: Choose a PDF file / Choose an Excel or CSV file / Choose a product export CSV
+  * ES: Elige un archivo PDF / Elige un archivo de Excel o CSV / Elige un CSV de exportación de productos
+  * DE: PDF-Datei auswählen / Excel- oder CSV-Datei auswählen / Produkt-Export-CSV auswählen
+  * PT-BR: Escolha um arquivo PDF / Escolha um arquivo Excel ou CSV / Escolha um CSV de exportação de produtos
+  Native-speaker review of these four strings: UNVERIFIED (same as the rest of the es/de/pt copy).
+* CSS: `.visually-hidden` added at the end of `assets/style.css` (clip/1px screen-reader-only pattern).
+
+### PLC-002: /favicon.ico returned 404
+
+* Every page had `<link rel="icon" href="data:,">` (blank data-URI). Browsers and crawlers still
+  requested `/favicon.ico`, which 404'd on GitHub Pages.
+* Fix: a 16/32/48-pixel ICO (`favicon.ico` at the site root) with a green (#0b6e4f) rounded square
+  and a white “P”. All 16 HTML pages now use `<link rel="icon" href="favicon.ico">` (or
+  `../favicon.ico` from `es/`, `de/`, `pt/`). CSP is unchanged: `img-src 'self' data: blob:` already
+  allows a same-origin icon.
+* The generator outside the repo (`tooling/gen_pages.py`, `tooling/copy_i18n.py`) was updated to
+  match, so a later regen will keep the label and icon. The generator was not run, to leave the
+  English home-page Search Console meta tag untouched. Paid/offline sources and zips were not
+  regenerated.
+

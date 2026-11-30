@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="de" href="https://fecklesspleb.github.io/pricelist-to-csv/de/spreadsheet.html">
 <link rel="alternate" hreflang="pt-BR" href="https://fecklesspleb.github.io/pricelist-to-csv/pt/spreadsheet.html">
 <link rel="alternate" hreflang="x-default" href="https://fecklesspleb.github.io/pricelist-to-csv/spreadsheet.html">
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/sheet-app.js"></script>
 </head>
@@ -29,6 +29,7 @@
 
   <div id="drop" class="drop">
     <p>Drop an .xlsx or .csv file here, or</p>
+    <label for="file" class="visually-hidden">Choose an Excel or CSV file</label>
     <input type="file" id="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
   </div>
   <p id="sheetwrap" hidden><label>Sheet <select id="sheetsel"></select></label></p>
